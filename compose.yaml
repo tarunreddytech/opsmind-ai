@@ -1,0 +1,33 @@
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: opsmind
+      POSTGRES_USER: opsmind
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set a local DB_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U opsmind"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+  backend:
+    build: .
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/opsmind
+      DB_USER: opsmind
+      DB_PASSWORD: ${DB_PASSWORD:?Set a local DB_PASSWORD}
+      AI_CHAT_MODEL: ${AI_CHAT_MODEL:-none}
+      OLLAMA_URL: ${OLLAMA_URL:-http://host.docker.internal:11434}
+    depends_on:
+      db:
+        condition: service_healthy
+  ui:
+    build: ./ui
+    ports:
+      - "127.0.0.1:4200:80"
+    depends_on:
+      - backend
+volumes:
+  pgdata:
