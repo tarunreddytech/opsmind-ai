@@ -15,6 +15,13 @@ public class IncidentController {
         Incident incident = service.create(request.service(), request.error());
         return ResponseEntity.created(URI.create("/api/incidents/" + incident.id())).body(incident);
     }
+    public record StatusRequest(@NotBlank String status) {}
+    @PatchMapping("/{id}/status")
+    public ResponseEntity<Incident> transition(@PathVariable long id, @Valid @RequestBody StatusRequest request) {
+        return ResponseEntity.of(service.transition(id, request.status()));
+    }
+    @GetMapping
+    public java.util.List<Incident> list() { return service.list(); }
     @GetMapping("/{id}")
     public ResponseEntity<Incident> find(@PathVariable long id) {
         return ResponseEntity.of(service.find(id));
